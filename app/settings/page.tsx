@@ -4,16 +4,13 @@ import { KeyRound, Mail, ShieldCheck, UploadCloud } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
-import { supabase } from "@/lib/supabase";
 
 export default function SettingsPage() {
-  const isSupabaseConfigured = Boolean(supabase);
-
   return (
     <AppShell>
       <PageHeader
         title="Settings"
-        description="Configuration checklist for moving the MVP from local browser data to Supabase-backed production."
+        description="Configuration checklist for running StayVisible on Vercel Postgres."
       />
 
       <section className="grid gap-4 lg:grid-cols-4">
@@ -21,8 +18,8 @@ export default function SettingsPage() {
           icon={KeyRound}
           title="Environment keys"
           items={[
-            "Add NEXT_PUBLIC_SUPABASE_URL",
-            "Add NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "Add POSTGRES_URL",
+            "Set STAYVISIBLE_WORKSPACE_ID",
             "Add OPENAI_API_KEY"
           ]}
         />
@@ -30,18 +27,18 @@ export default function SettingsPage() {
           icon={UploadCloud}
           title="Storage"
           items={[
-            "Create Supabase bucket: event-photos",
-            "Restrict access by authenticated user",
-            "Replace local photo filenames with upload URLs"
+            "Use table: stayvisible_app_data",
+            "Keep tracker data in separate tables",
+            "Use a file service later for real photo uploads"
           ]}
         />
         <ChecklistCard
           icon={ShieldCheck}
           title="Auth"
           items={[
-            "Enable Supabase email auth",
+            "Add app auth before sharing externally",
             "Add protected route middleware",
-            "Scope client records by owner_id"
+            "Scope records by workspace or owner"
           ]}
         />
         <article className="card p-5">
@@ -61,11 +58,11 @@ export default function SettingsPage() {
 
       <div className="card mt-6 p-5">
         <p className="text-sm font-semibold text-navy-900">
-          Supabase status: {isSupabaseConfigured ? "configured" : "waiting for credentials"}
+          Storage: Vercel Postgres first, local fallback when credentials are missing
         </p>
         <p className="mt-2 text-sm text-slate-600">
-          The current MVP stores records in browser local storage so you can test workflows immediately.
-          The database schema and seed files are included in the supabase folder.
+          StayVisible stores app data in a dedicated table named stayvisible_app_data.
+          That keeps it separate from your CRE conference tracker while using the same database.
         </p>
       </div>
     </AppShell>

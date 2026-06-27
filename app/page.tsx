@@ -12,7 +12,7 @@ import { useStoredData } from "@/lib/storage";
 export default function DashboardPage() {
   const [data] = useStoredData();
   const activeDrafts = data.drafts.filter((draft) => draft.status !== "posted");
-  const approvalCount = data.drafts.filter((draft) => draft.status === "sent").length;
+  const approvalCount = data.drafts.filter((draft) => draft.status === "needs_review").length;
   const postedCount = data.drafts.filter((draft) => draft.status === "posted").length;
 
   return (
@@ -30,7 +30,7 @@ export default function DashboardPage() {
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Clients" value={data.clients.length} icon={Users} />
-        <StatCard label="Event submissions" value={data.events.length} icon={ClipboardList} />
+        <StatCard label="Submissions" value={data.submissions.length} icon={ClipboardList} />
         <StatCard label="Active drafts" value={activeDrafts.length} icon={FileText} />
         <StatCard label="Awaiting approval" value={approvalCount} icon={CheckCircle2} />
       </section>
@@ -40,20 +40,20 @@ export default function DashboardPage() {
           <div className="border-b border-slate-200 px-5 py-4">
             <h3 className="font-semibold text-navy-900">Recent submissions</h3>
           </div>
-          {data.events.length ? (
+          {data.submissions.length ? (
             <div className="divide-y divide-slate-100">
-              {data.events.map((event) => {
-              const client = data.clients.find((item) => item.id === event.clientId);
+              {data.submissions.map((submission) => {
+              const client = data.clients.find((item) => item.id === submission.clientId);
               return (
-                <div key={event.id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_auto]">
+                <div key={submission.id} className="grid gap-3 px-5 py-4 md:grid-cols-[1fr_auto]">
                   <div>
-                    <p className="font-semibold text-slate-950">{event.eventName}</p>
+                    <p className="font-semibold text-slate-950">{submission.title}</p>
                     <p className="mt-1 text-sm text-slate-500">
-                      {client?.name} at {event.location} on {event.eventDate}
+                      {client?.name} at {submission.location} on {submission.date}
                     </p>
-                    <p className="mt-2 text-sm text-slate-600">{event.keyTakeaway}</p>
+                    <p className="mt-2 text-sm text-slate-600">{submission.keyTakeaway}</p>
                   </div>
-                  <StatusBadge status={event.status} />
+                  <StatusBadge status={submission.status} />
                 </div>
               );
               })}

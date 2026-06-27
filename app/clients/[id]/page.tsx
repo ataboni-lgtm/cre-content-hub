@@ -19,14 +19,14 @@ export default function ClientProfilePage({ params }: { params: { id: string } }
     );
   }
 
-  const events = data.events.filter((event) => event.clientId === client.id);
+  const submissions = data.submissions.filter((submission) => submission.clientId === client.id);
   const drafts = data.drafts.filter((draft) => draft.clientId === client.id);
 
   return (
     <AppShell>
       <PageHeader
         title={client.name}
-        description={`${client.company} · ${client.industryNiche}`}
+        description={`${client.title} · ${client.company} · ${client.creNiche}`}
         action={
           <Link className="btn-secondary" href="/clients">
             <ArrowLeft className="h-4 w-4" />
@@ -45,9 +45,17 @@ export default function ClientProfilePage({ params }: { params: { id: string } }
                 <dd className="mt-1 text-slate-700">{client.email}</dd>
               </div>
               <div>
+                <dt className="label">Market</dt>
+                <dd className="mt-1 text-slate-700">{client.marketLocation}</dd>
+              </div>
+              <div>
+                <dt className="label">Approval contact</dt>
+                <dd className="mt-1 text-slate-700">{client.approvalContact}</dd>
+              </div>
+              <div>
                 <dt className="label">LinkedIn</dt>
                 <dd className="mt-1">
-                  <a className="inline-flex items-center gap-1 text-navy-700 hover:underline" href={client.linkedInUrl}>
+                  <a className="inline-flex items-center gap-1 text-navy-700 hover:underline" href={client.linkedinUrl}>
                     Profile <ExternalLink className="h-3 w-3" />
                   </a>
                 </dd>
@@ -75,13 +83,13 @@ export default function ClientProfilePage({ params }: { params: { id: string } }
               <h3 className="font-semibold text-navy-900">Submissions</h3>
             </div>
             <div className="divide-y divide-slate-100">
-              {events.map((event) => (
-                <div key={event.id} className="px-5 py-4">
+              {submissions.map((submission) => (
+                <div key={submission.id} className="px-5 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-slate-950">{event.eventName}</p>
-                    <StatusBadge status={event.status} />
+                    <p className="font-semibold text-slate-950">{submission.title}</p>
+                    <StatusBadge status={submission.status} />
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">{event.eventDate} · {event.location}</p>
+                  <p className="mt-1 text-sm text-slate-500">{submission.date} · {submission.location}</p>
                 </div>
               ))}
             </div>
@@ -95,7 +103,7 @@ export default function ClientProfilePage({ params }: { params: { id: string } }
               {drafts.map((draft) => (
                 <div key={draft.id} className="px-5 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-semibold text-slate-950">{draft.platform}</p>
+                    <p className="font-semibold text-slate-950">LinkedIn</p>
                     <StatusBadge status={draft.status} />
                   </div>
                   <p className="mt-2 line-clamp-3 text-sm text-slate-600">{draft.draftText}</p>

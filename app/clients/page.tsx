@@ -30,14 +30,18 @@ export default function ClientsPage() {
       id: String(formData.get("id")),
       name: String(formData.get("name")),
       company: String(formData.get("company")),
+      title: String(formData.get("title")),
       email: String(formData.get("email")),
-      linkedInUrl: String(formData.get("linkedInUrl")),
-      industryNiche: String(formData.get("industryNiche")),
+      linkedinUrl: String(formData.get("linkedinUrl")),
+      marketLocation: String(formData.get("marketLocation")),
+      creNiche: String(formData.get("creNiche")),
       tonePreference: String(formData.get("tonePreference")),
       writingSamples: String(formData.get("writingSamples")),
       wordsToUse: splitList(String(formData.get("wordsToUse"))),
       wordsToAvoid: splitList(String(formData.get("wordsToAvoid"))),
-      preferredHashtags: splitList(String(formData.get("preferredHashtags")))
+      preferredHashtags: splitList(String(formData.get("preferredHashtags"))),
+      approvalContact: String(formData.get("approvalContact")),
+      createdAt: String(formData.get("createdAt"))
     };
 
     const exists = data.clients.some((item) => item.id === client.id);
@@ -49,7 +53,7 @@ export default function ClientsPage() {
     const next = {
       ...data,
       clients: data.clients.filter((client) => client.id !== id),
-      events: data.events.filter((event) => event.clientId !== id),
+      submissions: data.submissions.filter((submission) => submission.clientId !== id),
       drafts: data.drafts.filter((draft) => draft.clientId !== id)
     };
     setData(next);
@@ -80,6 +84,7 @@ export default function ClientsPage() {
           className="card mb-6 grid gap-4 p-5 md:grid-cols-2"
         >
           <input type="hidden" name="id" value={editing.id} />
+          <input type="hidden" name="createdAt" value={editing.createdAt} />
           <label className="space-y-1">
             <span className="label">Name</span>
             <input className="field" name="name" defaultValue={editing.name} required />
@@ -89,16 +94,24 @@ export default function ClientsPage() {
             <input className="field" name="company" defaultValue={editing.company} required />
           </label>
           <label className="space-y-1">
+            <span className="label">Title</span>
+            <input className="field" name="title" defaultValue={editing.title} />
+          </label>
+          <label className="space-y-1">
             <span className="label">Email</span>
             <input className="field" type="email" name="email" defaultValue={editing.email} required />
           </label>
           <label className="space-y-1">
             <span className="label">LinkedIn URL</span>
-            <input className="field" name="linkedInUrl" defaultValue={editing.linkedInUrl} />
+            <input className="field" name="linkedinUrl" defaultValue={editing.linkedinUrl} />
+          </label>
+          <label className="space-y-1">
+            <span className="label">Market location</span>
+            <input className="field" name="marketLocation" defaultValue={editing.marketLocation} />
           </label>
           <label className="space-y-1 md:col-span-2">
-            <span className="label">Industry niche</span>
-            <input className="field" name="industryNiche" defaultValue={editing.industryNiche} />
+            <span className="label">CRE niche</span>
+            <input className="field" name="creNiche" defaultValue={editing.creNiche} />
           </label>
           <label className="space-y-1">
             <span className="label">Tone preference</span>
@@ -119,6 +132,10 @@ export default function ClientsPage() {
           <label className="space-y-1 md:col-span-2">
             <span className="label">Preferred hashtags</span>
             <input className="field" name="preferredHashtags" defaultValue={editing.preferredHashtags.join(", ")} />
+          </label>
+          <label className="space-y-1 md:col-span-2">
+            <span className="label">Approval contact</span>
+            <input className="field" name="approvalContact" defaultValue={editing.approvalContact} />
           </label>
           <div className="flex gap-2 md:col-span-2">
             <button className="btn-primary" type="submit">Save client</button>
@@ -144,7 +161,7 @@ export default function ClientsPage() {
                 <Link href={`/clients/${client.id}`} className="text-lg font-bold text-navy-900 hover:underline">
                   {client.name}
                 </Link>
-                <p className="text-sm font-medium text-slate-500">{client.company}</p>
+                <p className="text-sm font-medium text-slate-500">{client.title} · {client.company}</p>
               </div>
               <div className="flex gap-2">
                 <button className="btn-secondary px-3" title="Edit client" onClick={() => setEditing(client)}>
@@ -155,7 +172,8 @@ export default function ClientsPage() {
                 </button>
               </div>
             </div>
-            <p className="mt-4 text-sm text-slate-600">{client.industryNiche}</p>
+            <p className="mt-4 text-sm text-slate-600">{client.creNiche}</p>
+            <p className="mt-1 text-sm text-slate-500">{client.marketLocation}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {client.preferredHashtags.map((tag) => (
                 <span key={tag} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">

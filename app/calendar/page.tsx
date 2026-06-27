@@ -14,7 +14,9 @@ export default function CalendarPage() {
   function scheduleDraft(id: string, scheduledDate: string) {
     const next = {
       ...data,
-      drafts: data.drafts.map((draft) => (draft.id === id ? { ...draft, scheduledDate } : draft))
+      drafts: data.drafts.map((draft) =>
+        draft.id === id ? { ...draft, scheduledDate, status: scheduledDate ? ("scheduled" as const) : draft.status } : draft
+      )
     };
     setData(next);
   }
@@ -43,7 +45,7 @@ export default function CalendarPage() {
         )}
         {byDate.map((draft) => {
           const client = data.clients.find((item) => item.id === draft.clientId);
-          const event = data.events.find((item) => item.id === draft.eventId);
+          const submission = data.submissions.find((item) => item.id === draft.submissionId);
           return (
             <article key={draft.id} className="card p-5">
               <div className="flex items-start justify-between gap-3">
@@ -53,7 +55,7 @@ export default function CalendarPage() {
                     {draft.scheduledDate || "Unscheduled"}
                   </div>
                   <p className="mt-2 font-bold text-slate-950">{client?.company}</p>
-                  <p className="text-sm text-slate-500">{event?.eventName} · {draft.platform}</p>
+                  <p className="text-sm text-slate-500">{submission?.title} · LinkedIn</p>
                 </div>
                 <StatusBadge status={draft.status} />
               </div>

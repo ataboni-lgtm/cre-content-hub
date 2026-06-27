@@ -33,7 +33,7 @@ export default function GlobalError({
               width: "100%"
             }}
           >
-            <h1 style={{ fontSize: 24, margin: 0 }}>CRE Content Hub could not load</h1>
+            <h1 style={{ fontSize: 24, margin: 0 }}>StayVisible could not load</h1>
             <p style={{ color: "#475569", lineHeight: 1.6 }}>
               A top-level runtime error stopped the app from rendering.
             </p>

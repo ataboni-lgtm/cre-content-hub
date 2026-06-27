@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "CRE Content Hub",
-  description: "Private content operations dashboard for commercial real estate professionals"
+  title: "StayVisible",
+  description: "LinkedIn content operations dashboard for commercial real estate professionals"
 };
 
 export default function RootLayout({

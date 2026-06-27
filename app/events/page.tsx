@@ -7,50 +7,55 @@ import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveStatus } from "@/components/SaveStatus";
 import { StatusBadge } from "@/components/StatusBadge";
-import { blankEvent, useStoredData } from "@/lib/storage";
-import type { EventSubmission, SubmissionStatus } from "@/lib/types";
+import { blankSubmission, useStoredData } from "@/lib/storage";
+import type { ContentSubmission, SubmissionStatus, SubmissionType } from "@/lib/types";
 
-const statuses: SubmissionStatus[] = ["new", "drafting", "sent for approval", "approved", "posted"];
+const statuses: SubmissionStatus[] = ["new", "drafting", "needs_review", "sent_to_client", "approved", "scheduled", "posted"];
+const submissionTypes: SubmissionType[] = ["event", "deal", "market_update", "conference", "general"];
 const splitList = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
 
 export default function EventsPage() {
   const [data, setData, saveState] = useStoredData();
-  const [editing, setEditing] = useState<EventSubmission | null>(null);
+  const [editing, setEditing] = useState<ContentSubmission | null>(null);
 
-  function persist(events: EventSubmission[]) {
-    const next = { ...data, events };
+  function persist(submissions: ContentSubmission[]) {
+    const next = { ...data, submissions };
     setData(next);
   }
 
-  function saveEvent(formData: FormData) {
-    const photoFiles = formData.getAll("photos").filter((file) => file instanceof File && file.name);
-    const photos = photoFiles.length
+  function saveSubmission(formData: FormData) {
+    const photoFiles = formData.getAll("photoUrls").filter((file) => file instanceof File && file.name);
+    const photoUrls = photoFiles.length
       ? photoFiles.map((file) => (file as File).name)
       : splitList(String(formData.get("existingPhotos")));
-    const event: EventSubmission = {
+    const submission: ContentSubmission = {
       id: String(formData.get("id")),
       clientId: String(formData.get("clientId")),
-      eventName: String(formData.get("eventName")),
-      eventDate: String(formData.get("eventDate")),
+      submissionType: formData.get("submissionType") as SubmissionType,
+      title: String(formData.get("title")),
+      date: String(formData.get("date")),
       location: String(formData.get("location")),
-      attendees: String(formData.get("attendees")),
+      notes: String(formData.get("notes")),
       keyTakeaway: String(formData.get("keyTakeaway")),
-      tags: splitList(String(formData.get("tags"))),
-      photos,
-      status: formData.get("status") as SubmissionStatus
+      peopleToTag: splitList(String(formData.get("peopleToTag"))),
+      companiesToTag: splitList(String(formData.get("companiesToTag"))),
+      postGoal: String(formData.get("postGoal")),
+      photoUrls,
+      status: formData.get("status") as SubmissionStatus,
+      createdAt: String(formData.get("createdAt"))
     };
-    const exists = data.events.some((item) => item.id === event.id);
-    persist(exists ? data.events.map((item) => (item.id === event.id ? event : item)) : [event, ...data.events]);
+    const exists = data.submissions.some((item) => item.id === submission.id);
+    persist(exists ? data.submissions.map((item) => (item.id === submission.id ? submission : item)) : [submission, ...data.submissions]);
     setEditing(null);
   }
 
   return (
     <AppShell>
       <PageHeader
-        title="Event Submissions"
-        description="Capture the context, people, companies, and photo notes needed to turn real-world CRE activity into social content."
+        title="Content Submissions"
+        description="Capture the context, people, companies, and photo notes needed to turn real-world CRE activity into LinkedIn content."
         action={
-          <button className="btn-primary" onClick={() => setEditing(blankEvent(data.clients[0]?.id))}>
+          <button className="btn-primary" onClick={() => setEditing(blankSubmission(data.clients[0]?.id))}>
             <Plus className="h-4 w-4" />
             Add submission
           </button>
@@ -64,12 +69,13 @@ export default function EventsPage() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            saveEvent(new FormData(event.currentTarget));
+            saveSubmission(new FormData(event.currentTarget));
           }}
           className="card mb-6 grid gap-4 p-5 md:grid-cols-2"
         >
           <input type="hidden" name="id" value={editing.id} />
-          <input type="hidden" name="existingPhotos" value={editing.photos.join(", ")} />
+          <input type="hidden" name="createdAt" value={editing.createdAt} />
+          <input type="hidden" name="existingPhotos" value={editing.photoUrls.join(", ")} />
           <label className="space-y-1">
             <span className="label">Client</span>
             <select className="field" name="clientId" defaultValue={editing.clientId} required>
@@ -85,32 +91,46 @@ export default function EventsPage() {
             </select>
           </label>
           <label className="space-y-1">
-            <span className="label">Event name</span>
-            <input className="field" name="eventName" defaultValue={editing.eventName} required />
+            <span className="label">Submission type</span>
+            <select className="field" name="submissionType" defaultValue={editing.submissionType}>
+              {submissionTypes.map((type) => <option key={type}>{type}</option>)}
+            </select>
           </label>
           <label className="space-y-1">
-            <span className="label">Event date</span>
-            <input className="field" type="date" name="eventDate" defaultValue={editing.eventDate} required />
+            <span className="label">Title</span>
+            <input className="field" name="title" defaultValue={editing.title} required />
+          </label>
+          <label className="space-y-1">
+            <span className="label">Date</span>
+            <input className="field" type="date" name="date" defaultValue={editing.date} required />
           </label>
           <label className="space-y-1">
             <span className="label">Location</span>
             <input className="field" name="location" defaultValue={editing.location} />
           </label>
-          <label className="space-y-1">
-            <span className="label">Attendees</span>
-            <input className="field" name="attendees" defaultValue={editing.attendees} />
-          </label>
           <label className="space-y-1 md:col-span-2">
+            <span className="label">Notes</span>
+            <textarea className="field min-h-24" name="notes" defaultValue={editing.notes} />
+          </label>
+          <label className="space-y-1">
+            <span className="label">People to tag</span>
+            <input className="field" name="peopleToTag" defaultValue={editing.peopleToTag.join(", ")} />
+          </label>
+          <label className="space-y-1">
+            <span className="label">Companies to tag</span>
+            <input className="field" name="companiesToTag" defaultValue={editing.companiesToTag.join(", ")} />
+          </label>
+          <label className="space-y-1">
             <span className="label">Key takeaway</span>
             <textarea className="field min-h-24" name="keyTakeaway" defaultValue={editing.keyTakeaway} />
           </label>
           <label className="space-y-1">
-            <span className="label">People/companies to tag</span>
-            <input className="field" name="tags" defaultValue={editing.tags.join(", ")} />
+            <span className="label">Post goal</span>
+            <textarea className="field min-h-24" name="postGoal" defaultValue={editing.postGoal} />
           </label>
-          <label className="space-y-1">
+          <label className="space-y-1 md:col-span-2">
             <span className="label">Photos</span>
-            <input className="field" type="file" name="photos" multiple accept="image/*" />
+            <input className="field" type="file" name="photoUrls" multiple accept="image/*" />
           </label>
           <div className="flex gap-2 md:col-span-2">
             <button className="btn-primary" type="submit">Save submission</button>
@@ -120,35 +140,35 @@ export default function EventsPage() {
       )}
 
       <section className="grid gap-4">
-        {!data.events.length && (
+        {!data.submissions.length && (
           <EmptyState
             icon={ImagePlus}
-            title="No event submissions yet"
+            title="No content submissions yet"
             description="Once you add a client, capture event notes and photos here."
           />
         )}
-        {data.events.map((event) => {
-          const client = data.clients.find((item) => item.id === event.clientId);
+        {data.submissions.map((submission) => {
+          const client = data.clients.find((item) => item.id === submission.clientId);
           return (
-            <article key={event.id} className="card p-5">
+            <article key={submission.id} className="card p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="text-lg font-bold text-navy-900">{event.eventName}</p>
-                  <p className="text-sm text-slate-500">{client?.name} · {event.eventDate} · {event.location}</p>
+                  <p className="text-lg font-bold text-navy-900">{submission.title}</p>
+                  <p className="text-sm text-slate-500">{client?.name} · {submission.date} · {submission.location}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <StatusBadge status={event.status} />
-                  <button className="btn-secondary" onClick={() => setEditing(event)}>Edit</button>
+                  <StatusBadge status={submission.status} />
+                  <button className="btn-secondary" onClick={() => setEditing(submission)}>Edit</button>
                 </div>
               </div>
-              <p className="mt-4 text-sm text-slate-700">{event.keyTakeaway}</p>
+              <p className="mt-4 text-sm text-slate-700">{submission.keyTakeaway}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {event.tags.map((tag) => (
+                {[...submission.peopleToTag, ...submission.companiesToTag].map((tag) => (
                   <span key={tag} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{tag}</span>
                 ))}
               </div>
               <div className="mt-4 flex flex-wrap gap-3">
-                {(event.photos.length ? event.photos : ["Upload photos to attach visual context"]).map((photo) => (
+                {(submission.photoUrls.length ? submission.photoUrls : ["Upload photos to attach visual context"]).map((photo) => (
                   <div key={photo} className="flex items-center gap-2 rounded-md border border-dashed border-slate-300 px-3 py-2 text-sm text-slate-500">
                     <ImagePlus className="h-4 w-4" />
                     {photo}

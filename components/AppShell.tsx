@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white lg:block">
         <div className="flex h-16 items-center border-b border-slate-200 px-6">
           <Link href="/" className="text-lg font-bold text-navy-900">
-            CRE Content Hub
+            StayVisible
           </Link>
         </div>
         <nav className="space-y-1 p-4">
@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Private workspace
               </p>
-              <h1 className="text-xl font-bold text-navy-900">CRE Content Hub</h1>
+              <h1 className="text-xl font-bold text-navy-900">StayVisible</h1>
             </div>
             <nav className="flex gap-1 overflow-x-auto lg:hidden">
               {navItems.map((item) => {

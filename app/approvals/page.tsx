@@ -24,7 +24,7 @@ export default function ApprovalsPage() {
     <AppShell>
       <PageHeader
         title="Approval Queue"
-        description="Edit saved drafts, add revision notes, and move posts through sent, approved, and posted states."
+        description="Edit saved drafts, add revision notes, and move posts through review, approval, scheduling, and posting."
       />
       <div className="mb-4">
         <SaveStatus {...saveState} />
@@ -40,13 +40,13 @@ export default function ApprovalsPage() {
         )}
         {data.drafts.map((draft) => {
           const client = data.clients.find((item) => item.id === draft.clientId);
-          const event = data.events.find((item) => item.id === draft.eventId);
+          const submission = data.submissions.find((item) => item.id === draft.submissionId);
           return (
             <article key={draft.id} className="card p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="font-bold text-navy-900">{client?.name} · {draft.platform}</p>
-                  <p className="text-sm text-slate-500">{event?.eventName}</p>
+                  <p className="font-bold text-navy-900">{client?.name} · LinkedIn</p>
+                  <p className="text-sm text-slate-500">{submission?.title}</p>
                 </div>
                 <StatusBadge status={draft.status} />
               </div>
@@ -59,6 +59,16 @@ export default function ApprovalsPage() {
                 {draft.hashtags.map((tag) => (
                   <span key={tag} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{tag}</span>
                 ))}
+              </div>
+              <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                <div className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+                  <p className="label">Shorter version</p>
+                  <p className="mt-2 whitespace-pre-line">{draft.shortVersion}</p>
+                </div>
+                <div className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+                  <p className="label">Photo order</p>
+                  <p className="mt-2">{draft.photoOrderNotes || "No photo order notes yet."}</p>
+                </div>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto]">
                 <input
@@ -76,9 +86,9 @@ export default function ApprovalsPage() {
                 </select>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button className="btn-secondary" onClick={() => updateDraft(draft.id, { status: "sent" })}>
+                <button className="btn-secondary" onClick={() => updateDraft(draft.id, { status: "needs_review" })}>
                   <Send className="h-4 w-4" />
-                  Mark sent
+                  Needs review
                 </button>
                 <button className="btn-secondary" onClick={() => updateDraft(draft.id, { status: "approved" })}>
                   <CheckCircle2 className="h-4 w-4" />
